@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090617"><title>LumiTama</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#090617;--panel:#17102d;--panel2:#21143b;--line:#a45cff;--pink:#ff63e8;--cyan:#4cecff;--text:#fff3ff;--muted:#bca9d6;--gold:#ffc95c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#070511;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;touch-action:manipulation}
+body{display:flex;justify-content:center;align-items:stretch}
+#app{width:min(100%,520px);height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 20%,#29134a 0,#100a22 48%,#070511 100%);position:relative;overflow:hidden}
+header{height:64px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #6c3e9b88;background:#100a20dd;z-index:3}
+.brand{font-weight:900;font-size:23px;font-style:italic;letter-spacing:-1px;color:#ff8cf1;text-shadow:0 0 8px #f0f,0 0 20px #a0f}.sub{font-size:9px;color:#cbb8eb;letter-spacing:2px;margin-top:-3px}
+.wallet{display:flex;gap:7px}.wallet span{font-size:12px;border:1px solid #9a5be9;border-radius:20px;padding:6px 9px;background:#1a1031;box-shadow:0 0 10px #9a36ff55}
+main{flex:1;min-height:0;overflow:auto;position:relative;padding:10px 12px 88px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+.screen{display:none;animation:fade .18s ease}.screen.active{display:block}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(145deg,#21143b,#100b21);border:1px solid #9e5aff;border-radius:17px;padding:12px;margin-bottom:10px;box-shadow:0 0 12px #9b42ff44,inset 0 0 18px #9b42ff12}
+.card h2{margin:0 0 10px;font-size:16px;text-align:center;color:#fff;text-shadow:0 0 8px #d45cff}
+.room{height:min(48vh,390px);min-height:280px;position:relative;border:1px solid #8b53e9;border-radius:18px;overflow:hidden;background:linear-gradient(#0a1234 0%,#17123c 50%,#080719 100%);box-shadow:0 0 20px #8e3cff77}
+#scene{width:100%;height:100%;display:block;image-rendering:pixelated}
+.roomlabel{position:absolute;left:12px;top:10px;font-size:11px;color:#e5d7ff;text-shadow:0 0 8px #a6f}
+.bubble{position:absolute;right:13px;top:25%;background:#fff;color:#d82eae;border-radius:16px 16px 4px 16px;padding:7px 11px;font-size:20px;box-shadow:0 0 14px #f6f}
+.petname{display:flex;align-items:center;justify-content:space-between;margin:10px 2px 6px;font-weight:800}.level{font-size:11px;color:#d5b9ff;border:1px solid #9b5bdb;border-radius:12px;padding:3px 8px}
+.actions{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:9px 0}
+.action{border:1px solid #9b5be6;border-radius:13px;background:linear-gradient(#28164a,#130d27);color:#fff;padding:9px 2px 7px;text-align:center;font-size:10px;box-shadow:0 0 9px #a43bff33}
+.action b{display:block;font-size:22px;margin-bottom:3px}.action:active,.nav button:active,.item:active{transform:scale(.96);filter:brightness(1.3)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.stat{font-size:11px}.statline{display:flex;justify-content:space-between;margin-bottom:4px}.bar{height:8px;background:#080615;border:1px solid #7452a7;border-radius:8px;overflow:hidden}.fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#8a42ff,#48eaff);box-shadow:0 0 7px #8f4cff}
+.nav{position:absolute;bottom:0;left:0;right:0;height:76px;padding:7px 7px max(7px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#10091fee;border-top:1px solid #9a54e8;z-index:4;backdrop-filter:blur(12px)}
+.nav button{border:0;background:transparent;color:#cbb9e7;font-size:10px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.nav button i{font-style:normal;font-size:22px}.nav button.active{color:#ff9bf3;background:#49206b66;text-shadow:0 0 9px #f0f}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.item{border:1px solid #7950b4;border-radius:13px;padding:10px 8px;background:#170f2b;text-align:center;min-height:105px}.item .emoji{font-size:30px}.item strong{display:block;font-size:12px}.item small{color:#c7b5df}.pill{display:inline-block;border:1px solid #8050b7;border-radius:20px;padding:3px 8px;color:#e8d7ff;font-size:10px}
+button{font:inherit;cursor:pointer}.primary{border:1px solid #f47bff;background:linear-gradient(90deg,#7c32c8,#b42caa);color:white;border-radius:12px;padding:10px 14px;box-shadow:0 0 12px #d34bff55;font-weight:700}
+.secondary{border:1px solid #7851a8;background:#21143a;color:white;border-radius:10px;padding:8px 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.muted{color:var(--muted);font-size:12px}.sectiontitle{font-size:18px;font-weight:900;margin:4px 2px 12px;color:#f4d8ff;text-shadow:0 0 10px #a4f}
+#toast{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:9;background:#291447;border:1px solid #ed81ff;border-radius:18px;padding:9px 14px;font-size:12px;box-shadow:0 0 18px #e0f;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}#toast.show{opacity:1}
+#chatlog{height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px}.msg{padding:9px 11px;border-radius:13px;max-width:88%;font-size:13px;background:#261744;border:1px solid #8b56bd}.msg.me{align-self:flex-end;background:#3a1c59;border-color:#d45aff}.chatinput{display:flex;gap:7px}.chatinput input{min-width:0;flex:1;background:#0d091a;color:white;border:1px solid #8154b3;border-radius:11px;padding:10px}
+canvas{image-rendering:pixelated}
+@media(min-height:800px){.room{height:42vh}}
+
+/* Stage 2: native-feeling game shell and scene polish */
+header{box-shadow:0 4px 18px #05020d99}
+main{overscroll-behavior:contain}
+.screen{min-height:100%;padding-bottom:8px}
+.room{isolation:isolate;box-shadow:0 0 22px #8e3cff66,inset 0 0 30px #130a2a}
+.room:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#09102b22 0%,transparent 55%,#09061755 100%);z-index:1}
+#scene{position:relative;z-index:0}
+.roomlabel,.bubble{z-index:2}
+.action{min-height:66px;transition:transform .12s,filter .12s,box-shadow .12s}
+.action:hover{box-shadow:0 0 14px #df65ff77}
+.nav{padding-bottom:max(9px,env(safe-area-inset-bottom));box-shadow:0 -8px 25px #05020d99}
+.nav button{transition:background .16s,color .16s}
+.nav button.active{border:1px solid #c46aff66;box-shadow:inset 0 0 14px #b64cff33}
+.card{backdrop-filter:blur(8px)}
+.item{transition:transform .12s,border-color .12s,box-shadow .12s}
+.item:hover{border-color:#e28aff;box-shadow:0 0 12px #a84cff55}
+button:focus-visible,input:focus-visible{outline:2px solid #64eaff;outline-offset:2px}
+@media(min-width:520px){#app{border-left:1px solid #7944b5;border-right:1px solid #7944b5;box-shadow:0 0 40px #8a36ff55}}
+
+</style></head>
+<body><div id="app">
+<header><div><div class="brand">LumiTama ✦</div><div class="sub">ANIME CYBER PET</div></div><div class="wallet"><span>🪙 <b id="coins">240</b></span><span>💎 <b id="gems">12</b></span></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="room"><canvas id="scene" width="360" height="420"></canvas><div class="roomlabel" id="clock">🌙 НОЧЬ · 23:40</div><div style="position:absolute;left:12px;bottom:10px;z-index:2" class="pill" id="roomMood">Люми дома ✦</div><div class="bubble" id="bubble">♡</div></div>
+ <div class="petname"><span>🦊 Люми <span class="pill" id="stage">Малыш · ур. 2</span></span><span class="level">❤ <b id="bond">42</b></span></div>
+ <div class="actions">
+  <button class="action" onclick="act('feed')"><b>🍗</b>Кормить</button><button class="action" onclick="act('play')"><b>🎮</b>Играть</button><button class="action" onclick="act('wash')"><b>🛁</b>Уход</button><button class="action" onclick="act('sleep')"><b>🌙</b>Спать</button><button class="action" onclick="act('pet')"><b>💗</b>Гладить</button>
+ </div>
+ <div class="card"><h2>Параметры Люми</h2><div class="stats" id="stats"></div></div>
+ <div class="card"><div class="row"><b>✨ Опыт развития</b><span class="muted" id="xptext">20 / 100 XP</span></div><div class="bar" style="margin-top:7px"><div class="fill" id="xpbar" style="width:20%"></div></div></div>
+</section>
+<section id="shop" class="screen"><div class="sectiontitle">🛍 Неоновый магазин</div><div class="row" style="margin-bottom:10px"><span class="muted">Покупай вкусности и подарки для Люми</span><span class="pill">Лавка 01</span></div>
+<div class="row" id="shopfilters" style="gap:6px;overflow:auto;padding-bottom:9px">
+ <button class="secondary" data-filter="all" onclick="setShopFilter('all')">Все</button>
+ <button class="secondary" data-filter="food" onclick="setShopFilter('food')">🍗 Еда</button>
+ <button class="secondary" data-filter="toy" onclick="setShopFilter('toy')">🧸 Игрушки</button>
+ <button class="secondary" data-filter="care" onclick="setShopFilter('care')">🛁 Уход</button>
+ <button class="secondary" data-filter="decor" onclick="setShopFilter('decor')">🏠 Декор</button>
+ <button class="secondary" data-filter="special" onclick="setShopFilter('special')">💎 Особое</button>
+</div>
+<div class="grid" id="shopitems"></div></section>
+<section id="games" class="screen"><div class="sectiontitle">🎮 Игровой зал</div><div class="card"><h2>Собери неоновые монеты</h2><p class="muted">Нажимай на появляющиеся сферы за 15 секунд. Чем быстрее реакция, тем больше награда.</p><div class="row"><b id="gameclock">Готов?</b><b>🪙 <span id="score">0</span></b></div><div id="playfield" style="height:190px;border:1px solid #8b56c7;border-radius:14px;margin:10px 0;background:radial-gradient(#38205e,#0b0818);display:grid;place-items:center"><button class="primary" onclick="startGame()">НАЧАТЬ ИГРУ</button></div></div>
+<div class="grid"><div class="item"><div class="emoji">🧩</div><strong>Pixel Puzzle</strong><small>Скоро · до 800 монет</small></div><div class="item"><div class="emoji">🎵</div><strong>Neon Rhythm</strong><small>Скоро · до 2000 монет</small></div><div class="item"><div class="emoji">🏃</div><strong>Fox Runner</strong><small>Скоро · до 1500 монет</small></div><div class="item"><div class="emoji">🎣</div><strong>Рыбалка</strong><small>Скоро · редкие предметы</small></div></div></section>
+<section id="quests" class="screen"><div class="sectiontitle">📜 Задания и достижения</div><div class="card"><h2>Задания дня</h2><div id="questlist"></div></div><div class="card"><h2>Достижения</h2><p>🏅 Первое знакомство <span class="pill">Получено</span></p><p>💞 Лучший друг <span class="pill">В процессе</span></p><p>🌟 Маленькая звезда <span class="pill">В процессе</span></p></div></section>
+<section id="collection" class="screen"><div class="sectiontitle">📚 Коллекция Люми</div><div class="card"><h2>Альбом воспоминаний</h2><p class="muted">Каждый этап взросления открывает новую запись.</p><div class="grid"><div class="item"><div class="emoji">🥚</div><strong>Загадочное яйцо</strong><small>Пройдено</small></div><div class="item"><div class="emoji">🦊</div><strong>Люми-малыш</strong><small>Текущая форма</small></div><div class="item"><div class="emoji">🌸</div><strong>Неоновая лиса</strong><small>Заблокировано</small></div><div class="item"><div class="emoji">👑</div><strong>Звёздный дух</strong><small>Заблокировано</small></div></div></div><div class="card"><h2>История</h2><div id="diary" class="muted">Сегодня Люми проснулась в своей новой комнате. Она очень рада знакомству!</div></div></section>
+<section id="chat" class="screen"><div class="sectiontitle">💬 Разговор с Люми</div><div class="card"><div class="row"><b>🦊 Люми</b><span class="pill">Характер: любопытная</span></div><div id="chatlog"><div class="msg">Привет! Я Люми! ✨ Давай дружить? Расскажи, как прошёл твой день!</div></div><div class="chatinput"><input id="chattext" placeholder="Напиши Люми..." maxlength="180"><button class="primary" onclick="sendChat()">➤</button></div><div class="card" style="margin-top:10px;padding:10px">
+ <div class="row"><b>✨ Gemini AI</b><span class="pill" id="aiStatus">Локальный режим</span></div>
+ <input id="geminiKey" type="password" placeholder="Gemini API key" autocomplete="off" style="width:100%;margin:8px 0;background:#0d091a;color:white;border:1px solid #8154b3;border-radius:10px;padding:10px">
+ <div class="row"><button class="secondary" onclick="saveGeminiKey()">Сохранить ключ</button><button class="secondary" onclick="clearGeminiKey()">Удалить ключ</button></div>
+ <p class="muted">Для Gemini нужен интернет и личный API-ключ. В этой тестовой сборке ключ хранится локально на устройстве браузером. Не используй общий или чужой ключ.</p>
+ </div></div><div class="card"><h2>Маленький секрет</h2><p class="muted">Люми особенно любит, когда её гладят, играют с ней и рассказывают истории.</p></div></section>
+<section id="more" class="screen"><div class="sectiontitle">⚙ Мир Люми</div><div class="card"><h2>🎧 Звуковой мир Люми</h2><p class="muted">Оригинальная чиптюн-мелодия и синтезированные звуки действий. Работают офлайн, без загрузки аудиофайлов.</p><div class="row" style="gap:8px"><button id="musicToggle" class="secondary" style="flex:1" onclick="toggleMusic()">🎵 Музыка: ВКЛ</button><button id="sfxToggle" class="secondary" style="flex:1" onclick="toggleSfx()">✨ Эффекты: ВКЛ</button></div></div><div class="card"><h2>Рост и эволюция</h2><p id="evolutionText">Люми растёт благодаря заботе и опыту.</p><div id="evolutionStages" class="grid"></div><button class="primary" onclick="evolve()">Проверить эволюцию</button></div>
+<div class="card"><h2>📖 История Люми</h2><p id="storyText" class="muted">Глава 1. Новая встреча</p><button class="primary" onclick="advanceStory()">Продолжить историю</button></div>
+<div class="card"><h2>🎨 Гардероб и скины</h2><div id="skinList" class="grid"></div></div>
+<div class="card"><h2>🧬 Родословная</h2><p id="breedText" class="muted">Когда Люми станет взрослой и укрепит дружбу, можно будет открыть особую историю наследования.</p><button class="primary" onclick="breedLumi()">Открыть ритуал наследия</button></div><div class="card"><h2>Социальный уголок</h2><p class="muted">Знакомые персонажи могут появляться в комнате и приносить небольшие истории.</p><p class="muted">Офлайн-знакомые Люми и будущие гости комнаты.</p><div class="row"><span>🐱 Мико · соседка</span><span class="pill">Друг</span></div><div class="row" style="margin-top:9px"><span>🐼 Пон · коллекционер</span><span class="pill">Знакомый</span></div></div><div class="card"><h2>Сохранение</h2><p class="muted">Прогресс автоматически сохраняется на устройстве.</p><button class="secondary" onclick="save();toast('Игра сохранена 💾')">Сохранить сейчас</button> <button class="secondary" onclick="resetGame()">Сбросить игру</button></div></section>
+</main>
+<nav class="nav"><button class="active" data-tab="home"><i>🐾</i>Питомец</button><button data-tab="games"><i>🎮</i>Игры</button><button data-tab="shop"><i>🎁</i>Магазин</button><button data-tab="quests"><i>☑️</i>Задания</button><button data-tab="more"><i>✦</i>Ещё</button></nav>
+<div id="toast"></div></div>
+<script src="game.js"></script></body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "LumiTama Cyber Pet",
+  "short_name": "LumiTama",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090617",
+  "theme_color": "#090617",
+  "orientation": "portrait",
+  "icons": []
+}
