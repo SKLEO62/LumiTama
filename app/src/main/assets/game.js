@@ -13,7 +13,8 @@ let shopFilter='all';
 function save(){S.last=Date.now();localStorage.setItem('lumitama-save',JSON.stringify(S));}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function clamp(v){return Math.max(0,Math.min(100,v))}
-function render(){\n ['hunger','mood','energy','clean','health','bond','intellect','social'].forEach(k=>S[k]=clamp(S[k]));
+function render(){
+ ['hunger','mood','energy','clean','health','bond','intellect','social'].forEach(k=>S[k]=clamp(S[k]));
  if($('roomMood'))$('roomMood').textContent=S.sleeping?'Люми отдыхает zZ':S.mood>70?'Люми счастлива ✦':S.mood>35?'Люми хочет внимания':'Люми грустит…';
  $('coins').textContent=Math.max(0,Math.floor(S.coins));$('gems').textContent=S.gems;$('bond').textContent=S.bond;$('stage').textContent=(['Яйцо','Малыш','Подросток','Взрослая'][Math.min(3,S.stage)])+' · ур. '+S.level;
  $('stats').innerHTML=statInfo.map(([k,ic,n,c])=>`<div class="stat"><div class="statline"><span>${ic} ${n}</span><b>${Math.round(clamp(S[k]))}%</b></div><div class="bar"><div class="fill" style="width:${clamp(S[k])}%;background:linear-gradient(90deg,${c},#c77aff)"></div></div></div>`).join('');
