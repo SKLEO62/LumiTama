@@ -13,10 +13,10 @@ let shopFilter='all';
 function save(){S.last=Date.now();localStorage.setItem('lumitama-save',JSON.stringify(S));}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function clamp(v){return Math.max(0,Math.min(100,v))}
-function render(){
+function render(){\n ['hunger','mood','energy','clean','health','bond','intellect','social'].forEach(k=>S[k]=clamp(S[k]));
  if($('roomMood'))$('roomMood').textContent=S.sleeping?'Люми отдыхает zZ':S.mood>70?'Люми счастлива ✦':S.mood>35?'Люми хочет внимания':'Люми грустит…';
- $('coins').textContent=S.coins;$('gems').textContent=S.gems;$('bond').textContent=S.bond;$('stage').textContent=(['Яйцо','Малыш','Подросток','Взрослая'][Math.min(3,S.stage)])+' · ур. '+S.level;
- $('stats').innerHTML=statInfo.map(([k,ic,n,c])=>`<div class="stat"><div class="statline"><span>${ic} ${n}</span><b>${S[k]}%</b></div><div class="bar"><div class="fill" style="width:${S[k]}%;background:linear-gradient(90deg,${c},#c77aff)"></div></div></div>`).join('');
+ $('coins').textContent=Math.max(0,Math.floor(S.coins));$('gems').textContent=S.gems;$('bond').textContent=S.bond;$('stage').textContent=(['Яйцо','Малыш','Подросток','Взрослая'][Math.min(3,S.stage)])+' · ур. '+S.level;
+ $('stats').innerHTML=statInfo.map(([k,ic,n,c])=>`<div class="stat"><div class="statline"><span>${ic} ${n}</span><b>${Math.round(clamp(S[k]))}%</b></div><div class="bar"><div class="fill" style="width:${clamp(S[k])}%;background:linear-gradient(90deg,${c},#c77aff)"></div></div></div>`).join('');
  $('xptext').textContent=`${S.xp} / 100 XP`;$('xpbar').style.width=S.xp+'%';
  $('shopitems').innerHTML=goods.map((g,i)=>({g,i})).filter(x=>shopFilter==='all'||x.g[5]===shopFilter).map(({g,i})=>`<button class="item" onclick="buy(${i})"><div class="emoji">${g[0]}</div><strong>${g[1]}</strong><small>🪙 ${g[2]}</small></button>`).join('');
  const qdata=[['Покорми Люми',S.feed>0,40],['Поиграй с Люми',S.plays>0,50],['Наведи порядок',S.washed>0,30],['Сыграй в аркаду',S.gamesPlayed>0,60]];
@@ -42,16 +42,45 @@ function claim(i){let keys=['feed','plays','washed'];if(S[keys[i]]<=0)return toa
 
 const lumiSkins=[{id:'default',name:'Лунная Люми',emoji:'🌙',price:0},{id:'rose',name:'Розовый неон',emoji:'🌸',price:180},{id:'ice',name:'Ледяная звезда',emoji:'❄️',price:220},{id:'violet',name:'Аметист',emoji:'💜',price:260},{id:'gold',name:'Звёздная',emoji:'⭐',price:400}];
 function renderSkins(){const el=$('skinList');if(!el)return;el.innerHTML=lumiSkins.map(s=>{const own=s.price===0||(S.skins||['default']).includes(s.id);const active=(S.skin||'default')===s.id;return '<button class="item" onclick="selectSkin(\''+s.id+'\')"><div class="emoji">'+s.emoji+'</div><strong>'+s.name+'</strong><small>'+(active?'Надето':own?'Выбрать':'🪙 '+s.price)+'</small></button>'}).join('')}
-function selectSkin(id){const s=lumiSkins.find(x=>x.id===id);if(!s)return;S.skins=S.skins||['default'];if(!S.skins.includes(id)){if(S.coins<s.price)return toast('Не хватает монет');S.coins-=s.price;S.skins.push(id)}S.skin=id;save();render();renderSkins();drawPet();toast('Образ Люми изменён ✨')}
+function selectSkin(id){const s=lumiSkins.find(x=>x.id===id);if(!s)return;S.skins=S.skins||['default'];if(!S.skins.includes(id)){if(S.coins<s.price)return toast('Не хватает монет');S.coins-=s.price;S.skins.push(id)}S.skin=id;save();render();renderSkins();drawPet();playSfx('sparkle');toast('Люми надела образ ✨')}
 
 function evolve(){if(S.level<11)return toast('Нужно достичь 11 уровня');if(S.stage>=3)return toast('Люми уже достигла максимальной формы');S.stage++;S.level+=2;S.gems+=5;save();render();drawPet();toast('ЭВОЛЮЦИЯ! Люми изменилась ✨')}
 function resetGame(){if(confirm('Сбросить весь прогресс?')){localStorage.removeItem('lumitama-save');S={...defaults};render();toast('Новая история началась')}}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));($(b.dataset.tab)&&$(b.dataset.tab).classList.add('active'));if(b.dataset.tab==='more')renderSkins()}));
 
 const GEMINI_MODEL='gemini-2.5-flash';
-function saveGeminiKey(){const k=$('geminiKey').value.trim();if(!k)return toast('Введи Gemini API key');localStorage.setItem('lumitama-gemini-key',k);$('aiStatus').textContent='Ключ сохранён';toast('Ключ Gemini сохранён')}
-function clearGeminiKey(){localStorage.removeItem('lumitama-gemini-key');$('geminiKey').value='';$('aiStatus').textContent='Локальный режим';toast('Ключ удалён')}
-async function sendChat(){const v=$('chattext').value.trim();if(!v)return;const log=$('chatlog');log.innerHTML+='<div class="msg me">'+escapeHtml(v)+'</div>';$('chattext').value='';const reply=document.createElement('div');reply.className='msg';reply.textContent='Люми думает…';log.appendChild(reply);log.scrollTop=log.scrollHeight;const key=localStorage.getItem('lumitama-gemini-key');if(!key){reply.textContent='Я пока отвечаю в локальном режиме. Добавь Gemini API key ниже, чтобы поговорить со мной через Gemini 💜';return}try{$('aiStatus').textContent='Gemini подключается…';const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:'Ты Люми, добрая любопытная белая аниме-лиса. Отвечай по-русски, коротко и естественно, как виртуальный питомец.'}]},contents:[{role:'user',parts:[{text:v}]}],generationConfig:{temperature:0.85,maxOutputTokens:180}})});const data=await res.json();if(!res.ok)throw new Error(data.error?.message||('HTTP '+res.status));const answer=data.candidates&&data.candidates[0]&&data.candidates[0].content.parts.map(p=>p.text||'').join('').trim();if(!answer)throw new Error('Пустой ответ');reply.textContent=answer;$('aiStatus').textContent='Gemini подключён'}catch(e){reply.textContent='Gemini недоступен: '+e.message;$('aiStatus').textContent='Ошибка Gemini'}log.scrollTop=log.scrollHeight;S.bond=clamp(S.bond+1);save();render()}
+function saveGeminiKey(){const k=$('geminiKey').value.trim();if(!k)return toast('Введи Gemini API key');localStorage.setItem('lumitama-gemini-key',k);setAiMode('gemini');$('aiStatus').textContent='Ключ сохранён';toast('Ключ Gemini сохранён')}
+function clearGeminiKey(){localStorage.removeItem('lumitama-gemini-key');$('geminiKey').value='';setAiMode('offline');$('aiStatus').textContent='Офлайн-режим';toast('Ключ удалён')}
+function nativeHasModel(){try{return !!(window.LumiNative&&LumiNative.hasLocalModel()==='true')}catch(e){return false}}
+function setAiMode(mode){S.aiMode=mode;save();$('aiModeLabel').textContent=({auto:'Авто',local:'Локальный ИИ',gemini:'Gemini',offline:'Офлайн'})[mode]||'Авто';$('aiStatus').textContent=mode==='local'?(nativeHasModel()?'GGUF найдена':'Нужна GGUF-модель'):mode==='gemini'?'Gemini':'Автоматический режим'}
+function chooseLocalModel(){if(!window.LumiNative)return toast('Импорт GGUF доступен в APK');LumiNative.chooseModel()}
+function loadLocalModel(){if(!window.LumiNative)return toast('Нативный движок доступен только в APK');LumiNative.loadLocalModel()}
+function downloadRecommendedModel(){if(!window.LumiNative)return toast('Загрузка модели доступна в Android-приложении');LumiNative.downloadRecommendedModel()}
+function onNativeModelReady(ok,message){$('modelHelp').textContent=message;$('aiStatus').textContent=ok?'Локальная модель готова':'Ошибка локальной модели';$('localModelName').textContent=nativeHasModel()?'GGUF выбрана':'Не установлена';toast(message)}
+function appendLumiReply(message){const log=$('chatlog'),el=document.createElement('div');el.className='msg';el.textContent=message;log.appendChild(el);log.scrollTop=log.scrollHeight;S.bond=clamp(S.bond+1);S.mood=clamp(S.mood+1);save();render()}
+async function sendChat(){
+ const input=$('chattext'),v=input.value.trim();if(!v)return;input.value='';
+ const log=$('chatlog');log.innerHTML+='<div class="msg me">'+escapeHtml(v)+'</div>';log.scrollTop=log.scrollHeight;
+ const key=localStorage.getItem('lumitama-gemini-key'),mode=S.aiMode||'auto';
+ $('aiStatus').textContent='Люми думает…';
+ const recent=[...log.querySelectorAll('.msg')].slice(-8).map(x=>x.textContent).join('\n');
+ const prompt='Ты Люми, добрая любопытная белая аниме-лиса с сиреневыми ушами, фиолетовыми глазами и неоновыми наушниками. Говори по-русски коротко и естественно, помни, что ты виртуальный питомец.\nИстория разговора:\n'+recent+'\nОтветь на последнее сообщение пользователя.';
+ if(mode==='local'||(mode==='auto'&&nativeHasModel())){
+   if(!nativeHasModel()){appendLumiReply('Я пока не подключена к локальному мозгу. Скачай или выбери GGUF-модель в панели ИИ 💜');$('aiStatus').textContent='Нужна модель';return}
+   try{LumiNative.chatLocal(prompt);return}catch(e){appendLumiReply('Не удалось запустить локальную модель: '+e.message);return}
+ }
+ if((mode==='gemini'||(mode==='auto'&&key))&&key){
+   try{
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:'Ты Люми, добрая и любопытная белая аниме-лиса. Отвечай по-русски коротко и естественно как виртуальный питомец.'}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.85,maxOutputTokens:180}})});
+    const data=await res.json();if(!res.ok)throw new Error(data.error?.message||('HTTP '+res.status));
+    const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();if(!answer)throw new Error('Пустой ответ');
+    appendLumiReply(answer);$('aiStatus').textContent='Gemini подключён';return;
+   }catch(e){if(mode==='gemini'){appendLumiReply('Gemini недоступен: '+e.message);return}}
+ }
+ if(mode==='gemini'&&!key){appendLumiReply('Введи Gemini API key ниже или переключись на локальный режим.');return}
+ const offline=['Мяу! Расскажи мне ещё! 💜','Мне нравится проводить с тобой время!','А давай сегодня поиграем? 🎮','Спасибо, что заботишься обо мне!','Давай полюбуемся ночным городом 🌙'];
+ appendLumiReply(offline[Math.floor(Math.random()*offline.length)]);$('aiStatus').textContent='Офлайн-питомец';
+}
 
 function sendChatOld(){let v=$('chattext').value.trim();if(!v)return;let log=$('chatlog');log.innerHTML+=`<div class="msg me">${escapeHtml(v)}</div>`;$('chattext').value='';let replies=['Мяу! Расскажи мне ещё! 💜','Мне нравится проводить с тобой время!','А давай сегодня поиграем? 🎮','Я заметила, что ты обо мне заботишься. Спасибо!','Хочу посмотреть на ночной город вместе с тобой 🌙'];setTimeout(()=>{log.innerHTML+=`<div class="msg">${replies[Math.floor(Math.random()*replies.length)]}</div>`;log.scrollTop=log.scrollHeight},450);log.scrollTop=log.scrollHeight;S.bond=clamp(S.bond+1);save();render()}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -113,13 +142,15 @@ document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.c
 const canvas=$('scene'),ctx=canvas.getContext('2d');let frame=0,petPose=0,poseUntil=0;
 const lumiSheet=new Image();lumiSheet.src='assets/lumi-spritesheet.png';
 function setPetPose(p){petPose=p;poseUntil=Date.now()+1800}
+const skinFilters={default:'none',night:'hue-rotate(185deg) saturate(1.45) brightness(.88)',rose:'hue-rotate(285deg) saturate(1.65) brightness(1.05)',ice:'hue-rotate(145deg) saturate(1.25) brightness(1.12)',amethyst:'hue-rotate(35deg) saturate(1.4)',gold:'sepia(.7) saturate(1.7) hue-rotate(350deg)'};
 function drawLumiSprite(x,y,w,h){
  if(lumiSheet.complete && lumiSheet.naturalWidth){
    const idle=[0,3,0,1,0,3],f=S.sleeping?4:(S.mood<25?5:(Date.now()<poseUntil?petPose:idle[Math.floor(frame/28)%idle.length]));
    const bob=S.sleeping?0:Math.sin(frame*.12)*3;
-   ctx.imageSmoothingEnabled=true;
-   ctx.shadowColor='#9b62ff';ctx.shadowBlur=18;
-   ctx.drawImage(lumiSheet,f*256,0,256,256,x,y+bob,w,h);ctx.shadowBlur=0;
+   ctx.save();ctx.imageSmoothingEnabled=true;ctx.shadowColor='#bd78ff';ctx.shadowBlur=18;
+   ctx.filter=skinFilters[S.skin||'default']||'none';
+   ctx.drawImage(lumiSheet,f*256,0,256,256,x,y+bob,w,h);
+   ctx.restore();
  } else { ctx.fillStyle='#f4eaff';ctx.fillRect(x,y,w,h); }
 }
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -175,4 +206,4 @@ setInterval(()=>{
  save();render();
 },30000);
 if(S.questDay!==new Date().toDateString()){S.questDay=new Date().toDateString();S.claimedQuests=[];S.feed=0;S.plays=0;S.washed=0;S.gamesPlayed=0;save()}
-render();renderSkins();loop();
+render();renderSkins();if($('aiMode'))setAiMode(S.aiMode||'auto');if($('localModelName'))$('localModelName').textContent=nativeHasModel()?'GGUF выбрана':'Не установлена';loop();
